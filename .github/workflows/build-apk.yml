@@ -1,0 +1,63 @@
+# Builds the Melodia Android APK on GitHub's servers every time code is pushed,
+# then publishes it as a GitHub Release so it can be downloaded from a phone.
+name: Build APK Android
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch: # allows a manual "Run workflow" button on GitHub
+
+permissions:
+  contents: write # needed to create the Release
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Get the code
+        uses: actions/checkout@v4
+
+      - name: Install Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Install Flutter (same version as on the PC)
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: 3.47.7
+          channel: stable
+          cache: true
+
+      - name: Download packages
+        run: flutter pub get
+
+      - name: Check the code
+        run: flutter analyze --no-fatal-infos --no-fatal-warnings
+
+      - name: Build the APKs (one per processor type, smaller to download)
+        run: flutter build apk --release --split-per-abi
+
+      - name: Rename the APKs
+        run: |
+          cd build/app/outputs/flutter-apk
+          mv app-arm64-v8a-release.apk   Melodia-arm64.apk
+          mv app-armeabi-v7a-release.apk Melodia-arm32.apk
+          mv app-x86_64-release.apk      Melodia-x86_64.apk
+
+      - name: Keep the APKs as a build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: melodia-apk
+          path: build/app/outputs/flutter-apk/Melodia-*.apk
+
+      - name: Publish a Release (direct download from the phone)
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: build-${{ github.run_number }}
+          name: Melodia build ${{ github.run_number }}
+          body: |
+            Download **Melodia-arm64.apk** on your phone (works on almost all recent Android phones).
+            If it refuses to install, try Melodia-arm32.apk.
+          files: build/app/outputs/flutter-apk/Melodia-*.apk

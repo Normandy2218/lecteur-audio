@@ -1,0 +1,36 @@
+name: melodia
+description: A beautiful Material 3 music player with glassmorphism effects
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: '>=3.0.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  cupertino_icons: ^1.0.6
+  just_audio: ^0.9.36
+  audio_service: ^0.18.12
+  on_audio_query: ^2.9.0
+  provider: ^6.1.1
+  google_fonts: ^6.1.0
+  cached_network_image: ^3.3.0
+  palette_generator: ^0.3.3+3
+  path_provider: ^2.1.1
+  permission_handler: ^11.1.0
+  shared_preferences: ^2.2.2
+  uuid: ^4.2.1
+  audio_video_progress_bar: ^2.0.2
+  rxdart: ^0.27.7
+  marquee: ^2.2.3
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^3.0.1
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/images/
